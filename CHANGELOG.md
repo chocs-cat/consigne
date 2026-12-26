@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/chocs-cat/consigne/compare/v0.3.0...v0.3.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* list backups when the backups folder is a symlink ([#12](https://github.com/chocs-cat/consigne/issues/12)) ([13fbad4](https://github.com/chocs-cat/consigne/commit/13fbad4e26b703443875164fedbb0d547b9989b2)), refs [#8](https://github.com/chocs-cat/consigne/issues/8)
+
 ## [0.3.0](https://github.com/chocs-cat/consigne/compare/v0.2.0...v0.3.0) (2026-12-26)
 
 
