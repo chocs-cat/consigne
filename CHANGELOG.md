@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/chocs-cat/consigne/compare/v0.1.0...v0.2.0) (2026-12-26)
+
+
+### Features
+
+* restore a saved copy of an instruction file ([#7](https://github.com/chocs-cat/consigne/issues/7)) ([ee38aa7](https://github.com/chocs-cat/consigne/commit/ee38aa722ecbd9ac5b7160b37ae181d87e6c9912))
+
 ## 0.1.0 (2026-12-26)
 
 
