@@ -48,18 +48,67 @@ The settled questions are in [decisions.md](decisions.md).
 ### Backups
 
 When an instruction file changes, consigne saves a copy with a timestamp in
-its filename.
+its filename. Copies are exact and complete, so one can be read or put back by
+hand without consigne.
 
-- **Catching changes.** consigne takes a copy before each of its own writes.
-  Hand edits and other installers bypass it, so a session-start hook catches
-  those. Several edits between sessions are saved as one copy.
-- **Skipping duplicates.** A copy is saved only when the content differs from
-  the last copy of that file.
-- **Location.** Copies live in consigne's own state directory, such as
-  `~/.local/state/consigne/`, so agents don't load them.
-- **Retention.** Copies are kept forever.
-- **Restoring.** A restore command lists the copies, shows a diff, and backs
-  up the current file before replacing it, so a restore can be undone.
+**Files covered** (DEC-16): the files below, when they exist. Files elsewhere
+that one of them pulls in with an `@` import are not covered.
+
+| Agent | Main files | Rules folder |
+|---|---|---|
+| Claude Code | `CLAUDE.md` in `~/.claude` | `rules/`, with its subfolders |
+| Codex | `AGENTS.md` and `AGENTS.override.md` in `~/.codex` | none |
+| Antigravity | `AGENTS.md` and `GEMINI.md`, each in `~/.gemini` and `~/.gemini/config` | `~/.gemini/config/rules/`, without subfolders |
+
+`CLAUDE_CONFIG_DIR` and `CODEX_HOME` move the first two agents' folders, as
+they do for the agents. In a rules folder, only `.md` files count. A file is
+identified by the path the agent reads, even when that path is a symlink; the
+copy holds the content the link leads to.
+
+**Catching changes.** consigne takes a copy before each of its own writes, and
+doesn't write if that copy fails. Hand edits and other installers bypass it, so
+a session-start hook catches those. Several edits between sessions are saved
+as one copy.
+
+**The hook.** consigne's agent plugin carries it, for all three agents; the
+command never edits an agent's settings (DEC-15). The hook runs
+`consigne backup --hook`, which prints nothing and always exits 0, so it adds
+nothing to the agent's context and never blocks a session (DEC-17). The same
+holds when the command isn't installed. `consigne backup` run by hand does the
+same work, says what it saved, and exits with an error if a file couldn't be
+backed up; that is how to see why the hook isn't saving copies.
+
+**Skipping duplicates.** A copy is saved only when the content differs from
+the last copy of that file. A deleted file adds no copy, and its earlier
+copies stay.
+
+**Where copies live.** Under `$XDG_STATE_HOME/consigne/backups/`
+(`~/.local/state/consigne/backups/` by default, on macOS too), so agents don't
+load them. Each file has a folder there that repeats its absolute path, and
+its copies are named by UTC time, so that sorting by name sorts by age:
+
+```
+~/.local/state/consigne/backups/home/ana/.codex/AGENTS.md/<timestamp>.md
+```
+
+This layout is the only record: there is no index to lose or repair. Later
+versions must keep reading it. Only the user can read the copies. Saving never
+overwrites an existing copy or leaves a partial one, even when several
+sessions start at once.
+
+**Retention.** Copies are kept forever (DEC-12).
+
+**Restoring** (DEC-13, DEC-18). `consigne restore` lists the copies, and given
+one, shows the diff and asks before replacing the file. `--yes` skips the
+question; without a terminal or `--yes` it changes nothing and exits with an
+error.
+
+- It backs up the current file first, so a restore can be undone.
+- If the file changes after the diff was shown, it stops.
+- It puts a copy back only at the path it came from, recreating the file if it
+  was deleted.
+- It writes through a symlink rather than replacing it, and keeps the file's
+  permissions.
 
 ### Audit
 
@@ -109,7 +158,8 @@ Reporting hand edits and out-of-date files is consigne's job.
 
 ## Build order
 
-1. **Backups**, with the session-start hook and the restore command.
+1. **Backups**, with the restore command and a first agent plugin that carries
+   only the session-start hook.
 2. **Audit:** the mechanical checks, then the skill for contradictions.
 3. **Fragments and rendering.**
 4. **Targeting by agent and machine, and published fragments.**
@@ -118,12 +168,9 @@ Reporting hand edits and out-of-date files is consigne's job.
 
 None of these blocks the backups.
 
-1. Which file Antigravity reads global instructions from, and whether a
-   user-level session-start hook works there.
-2. Whether the agent plugin carries the session-start hook or the command
-   installs it.
-3. Which tools' markers to recognize first, and whether users can add more.
-4. What happens when an installer writes its block again after the user
+1. Which of Antigravity's global files consigne renders.
+2. Which tools' markers to recognize first, and whether users can add more.
+3. What happens when an installer writes its block again after the user
    imported it as a fragment.
-5. Where fragments and the config live, and their format.
-6. Which stage the TUI arrives in.
+4. Where fragments and the config live, and their format.
+5. Which stage the TUI arrives in.

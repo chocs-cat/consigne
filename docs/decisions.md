@@ -106,3 +106,37 @@ Backups are built first, then the audit, then fragments and rendering, then
 targeting and published fragments.
 
 *Where:* `docs/design.md` (Build order).
+
+## DEC-15: The agent plugin carries the session-start hook (2026-12)
+
+Installing consigne's plugin in an agent turns the hook on, and removing it
+turns it off. A command that installs the hook was ruled out because it would
+edit settings files that users and dotfile managers also edit. Leaving users
+to paste a snippet was ruled out because it is easy to skip. The cost is that
+users install both the command and the plugin.
+
+*Where:* `docs/design.md` (Backups).
+
+## DEC-16: Backups cover the main files and the rules folders (2026-12)
+
+Backups cover each agent's main global files and the Markdown files in its
+global rules folder. Main files alone would leave edits to a rules folder
+unrecoverable. Following `@` imports would copy files from arbitrary places.
+
+*Where:* `docs/design.md` (Backups).
+
+## DEC-17: The session-start hook is silent (2026-12)
+
+The hook shows nothing and adds nothing to the agent's context, whether it
+saves a copy or fails. A notice would also appear after the user's own edits,
+and agents differ in whether they can show one.
+
+*Where:* `docs/design.md` (Backups).
+
+## DEC-18: A restore asks first (2026-12)
+
+Restoring a copy shows the diff and asks before it replaces the file, with
+`--yes` for scripts and agents. Replacing it straight away was ruled out: a
+restore can be undone, but a wrong pick would be live until noticed.
+
+*Where:* `docs/design.md` (Backups).
