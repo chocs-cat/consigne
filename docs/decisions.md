@@ -160,3 +160,14 @@ could point to the wrong copy. The copy's own path was ruled out because it
 makes for long lines, in the command and in the listing.
 
 *Where:* `docs/design.md` (Backups).
+
+## DEC-21: The hook also looks for consigne outside PATH (2026-12)
+
+When `consigne` isn't on `PATH`, the session-start hook tries the folders that
+Go, Homebrew and user installs put commands in. Relying on `PATH` alone was
+ruled out: `go install` uses a folder that is often not on it, agents started
+from the desktop may see a shorter one, and the hook is silent (DEC-17), so
+nobody would learn that no copies are being saved. The cost is a short list of
+folders to maintain; an install anywhere else is still missed silently.
+
+*Where:* `docs/design.md` (Backups).

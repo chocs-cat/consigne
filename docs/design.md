@@ -78,6 +78,11 @@ holds when the command isn't installed. `consigne backup` run by hand does the
 same work, says what it saved, and exits with an error if a file couldn't be
 backed up; that is how to see why the hook isn't saving copies.
 
+The hook runs the `consigne` on `PATH`. When there is none, it tries the
+folders installs usually go to: Go's (`$GOBIN`, `$GOPATH/bin`, `~/go/bin`),
+`~/.local/bin`, then Homebrew's (`/opt/homebrew/bin`, `/usr/local/bin`,
+`/home/linuxbrew/.linuxbrew/bin`) (DEC-21).
+
 **Skipping duplicates.** A copy is saved only when the content differs from
 the last copy of that file. A deleted file adds no copy, and its earlier
 copies stay.
