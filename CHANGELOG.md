@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/chocs-cat/consigne/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+
+### Features
+
+* back up instruction files at every session start with an agent plugin ([#13](https://github.com/chocs-cat/consigne/issues/13)) ([3894a52](https://github.com/chocs-cat/consigne/commit/3894a5281d53ac23446e5ad1c5bc55aa258a81fc))
+
 ## [0.2.0](https://github.com/chocs-cat/consigne/compare/v0.1.0...v0.2.0) (2026-12-26)
 
 

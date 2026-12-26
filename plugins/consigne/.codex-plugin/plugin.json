@@ -1,6 +1,6 @@
 {
   "name": "consigne",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Saves a copy of each global instruction file that changed, at the start of every session. Needs the consigne command.",
   "author": {
     "name": "John Foland",
