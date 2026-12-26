@@ -5,7 +5,7 @@ through `CLAUDE.md`'s `@AGENTS.md` import.
 
 consigne manages a user's global agent instructions: the user-level files that
 coding agents such as Claude Code and Codex load in every session. It is a Go
-command, with a TUI and an agent plugin to come. README.md covers usage and
+command and an agent plugin, with a TUI to come. README.md covers usage and
 `docs/design.md` the design, including the build order.
 
 ## Before you start
@@ -38,7 +38,7 @@ command, with a TUI and an agent plugin to come. README.md covers usage and
 - golangci-lint is pinned as a `go.mod` tool; run it with `go tool
   golangci-lint`, not a globally installed copy.
 - `.agents/skills/` holds skills for developing consigne. The agent plugin
-  consigne ships is product code and goes in a folder of its own.
+  consigne ships is product code and lives in `plugins/consigne/`.
 
 ## Rules
 
