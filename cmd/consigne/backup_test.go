@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -66,8 +67,13 @@ func backedUp(t *testing.T, state, dir string) []string {
 }
 
 func runConsigne(args ...string) (code int, stdout, stderr string) {
+	return runWith(strings.NewReader(""), false, args...)
+}
+
+// runWith is runConsigne with input to read, from a terminal or not.
+func runWith(in io.Reader, terminal bool, args ...string) (code int, stdout, stderr string) {
 	var out, errOut bytes.Buffer
-	code = run(args, &out, &errOut)
+	code = run(args, streams{in: in, out: &out, err: &errOut, terminal: terminal})
 	return code, out.String(), errOut.String()
 }
 

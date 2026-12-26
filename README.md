@@ -6,10 +6,9 @@
 consigne manages your global agent instructions: the user-level files that
 coding agents such as Claude Code and Codex load in every session.
 
-It is at an early stage: so far it backs those files up. Next come restoring a
-copy and a plugin that takes backups at the start of every session, then an
-audit of what is in the files, then rendering each agent's file from small
-fragments. The [design](docs/design.md) describes the plan.
+It is at an early stage: so far it backs those files up and restores them. Next
+comes a plugin that takes backups at the start of every session, then an audit
+of what is in the files, then rendering each agent's file from small fragments. The [design](docs/design.md) describes the plan.
 
 ## Install
 
@@ -20,6 +19,8 @@ go install github.com/chocs-cat/consigne/cmd/consigne@latest
 ```
 
 ## Usage
+
+### Back up
 
 ```bash
 consigne backup
@@ -47,11 +48,30 @@ Each is named by the UTC time it was saved:
 ```
 
 They are plain files that only you can read, and consigne never deletes them.
-To restore one, copy it back.
 
 `consigne backup --hook` does the same work for an agent's session-start hook:
 it prints nothing and always exits 0, even when a backup fails. Run
 `consigne backup` by hand to see why.
+
+### Restore
+
+```bash
+consigne restore                 # list every file's copies, newest first
+consigne restore <file>          # list one file's copies
+consigne restore <file> <time>   # put one back
+```
+
+A copy is named by its time, as the lists show it:
+
+```bash
+consigne restore ~/.codex/AGENTS.md 2026-12-26T14-03-07.482Z
+```
+
+This shows what would change and asks before it replaces the file. `--yes`
+skips the question; without a terminal to ask on, `--yes` is required. The
+current version is backed up first, so a restore can be undone, and if the file
+changes while the question waits, nothing is restored. A file that was deleted
+can be restored too.
 
 ## Development
 

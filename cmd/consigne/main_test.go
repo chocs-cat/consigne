@@ -27,7 +27,7 @@ func TestRun(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer
-			if code := run(tt.args, &stdout, &stderr); code != tt.code {
+			if code := run(tt.args, streams{out: &stdout, err: &stderr}); code != tt.code {
 				t.Errorf("run(%q) = %d, want %d", tt.args, code, tt.code)
 			}
 			if got := stdout.String(); got != tt.stdout {

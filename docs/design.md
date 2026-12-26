@@ -1,7 +1,7 @@
 # consigne: design notes
 
 Status: design settled in outline, 2026-12-26. Of the features below, only
-`consigne backup` is built.
+`consigne backup` and `consigne restore` are built.
 
 consigne manages a user's global agent instructions: the user-level files that
 coding agents such as Claude Code and Codex load in every session.
@@ -118,7 +118,8 @@ copies listed and can be restored.
 - It puts a copy back only at the path it came from, recreating the file if it
   was deleted.
 - It writes through a symlink rather than replacing it, and keeps the file's
-  permissions.
+  permissions. A recreated file is readable by the user only, as the copies
+  are.
 
 ### Audit
 

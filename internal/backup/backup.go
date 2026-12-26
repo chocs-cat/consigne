@@ -96,14 +96,23 @@ func (s *Store) Save(path string) (Outcome, error) {
 	defer unlock()
 
 	// The file or its copies may have changed while waiting for the lock.
-	content, last, outcome, err := compare(path, folder)
+	_, _, outcome, err := s.saveLocked(path, folder)
+	return outcome, err
+}
+
+// saveLocked does Save's work in a folder that exists, with the store locked.
+// It also returns the content the file had, and the time of the copy that now
+// holds it.
+func (s *Store) saveLocked(path, folder string) (content []byte, at time.Time, outcome Outcome, err error) {
+	content, at, outcome, err = compare(path, folder)
 	if err != nil || outcome != 0 {
-		return outcome, err
+		return content, at, outcome, err
 	}
-	if err := s.add(folder, last, content); err != nil {
-		return 0, fmt.Errorf("back up %s: %w", path, err)
+	at, err = s.add(folder, at, content)
+	if err != nil {
+		return nil, at, 0, fmt.Errorf("back up %s: %w", path, err)
 	}
-	return Saved, nil
+	return content, at, Saved, nil
 }
 
 // compare reads the file and its last copy. The outcome is zero when the
@@ -127,7 +136,7 @@ func compare(path, folder string) (content []byte, last time.Time, outcome Outco
 	// is better than none.
 	old, err := os.ReadFile(filepath.Join(folder, last.Format(nameLayout)))
 	if err == nil && bytes.Equal(old, content) {
-		return nil, last, Unchanged, nil
+		return content, last, Unchanged, nil
 	}
 	return content, last, 0, nil
 }
@@ -176,15 +185,16 @@ func parseName(name string) (time.Time, bool) {
 	return t, err == nil && t.Format(nameLayout) == name
 }
 
-// add writes content as a copy newer than last. The store must be locked.
-func (s *Store) add(folder string, last time.Time, content []byte) error {
+// add writes content as a copy newer than last, and returns the copy's time.
+// The store must be locked.
+func (s *Store) add(folder string, last time.Time, content []byte) (time.Time, error) {
 	if err := removeTemps(folder); err != nil {
-		return err
+		return time.Time{}, err
 	}
 	// CreateTemp makes the file readable by the user only.
 	tmp, err := os.CreateTemp(folder, tempPrefix+"*")
 	if err != nil {
-		return err
+		return time.Time{}, err
 	}
 	defer func() { _ = os.Remove(tmp.Name()) }()
 	_, err = tmp.Write(content)
@@ -192,7 +202,7 @@ func (s *Store) add(folder string, last time.Time, content []byte) error {
 		err = tmp.Sync()
 	}
 	if err = errors.Join(err, tmp.Close()); err != nil {
-		return err
+		return time.Time{}, err
 	}
 
 	// When the clock hasn't moved past the last copy, or went back, the new
@@ -204,12 +214,12 @@ func (s *Store) add(folder string, last time.Time, content []byte) error {
 	for {
 		name := at.Format(nameLayout)
 		if _, ok := parseName(name); !ok {
-			return fmt.Errorf("the time %s can't name a copy", at)
+			return at, fmt.Errorf("the time %s can't name a copy", at)
 		}
 		// Unlike a rename, a link never replaces an existing file.
 		err := os.Link(tmp.Name(), filepath.Join(folder, name))
 		if !errors.Is(err, fs.ErrExist) {
-			return err
+			return at, err
 		}
 		at = at.Add(time.Millisecond)
 	}
