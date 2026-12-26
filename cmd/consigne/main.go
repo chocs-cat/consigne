@@ -18,6 +18,8 @@ Usage:
   consigne backup         save a copy of each instruction file that changed
   consigne backup --hook  the same, for a session-start hook: prints nothing
                           and always succeeds
+  consigne restore        list the saved copies of every file
+  consigne restore <file> list the saved copies of one file
   consigne --version      print the version and exit
   consigne --help         print this help and exit
 
@@ -66,6 +68,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return write(stdout, stderr, "consigne "+versionString()+"\n")
 	case flags.Arg(0) == "backup":
 		return runBackup(flags.Args()[1:], stdout, stderr)
+	case flags.Arg(0) == "restore":
+		return runRestore(flags.Args()[1:], stdout, stderr)
 	case flags.NArg() > 0:
 		_, _ = fmt.Fprintf(stderr, "consigne: unknown command %q\n", strings.Join(flags.Args(), " "))
 		return 2

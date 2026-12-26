@@ -37,7 +37,9 @@ var ErrBusy = errors.New("another consigne process is saving copies")
 const (
 	// nameLayout names a copy (DEC-19). Names have a fixed width, so sorting
 	// them sorts the copies by age.
-	nameLayout = "2006-01-02T15-04-05.000Z.md"
+	nameLayout = timeLayout + copyExt
+	timeLayout = "2006-01-02T15-04-05.000Z"
+	copyExt    = ".md"
 	// tempPrefix marks a copy still being written.
 	tempPrefix = ".tmp-"
 	lockWait   = 5 * time.Second
@@ -77,7 +79,7 @@ func (s *Store) Save(path string) (Outcome, error) {
 	if !filepath.IsAbs(path) {
 		return 0, fmt.Errorf("back up %s: not an absolute path", path)
 	}
-	folder := filepath.Join(s.dir, "backups", path)
+	folder := s.folder(path)
 
 	// Most calls find nothing new, and need neither the lock nor a write.
 	if _, _, outcome, err := compare(path, folder); err != nil || outcome != 0 {
@@ -108,7 +110,7 @@ func (s *Store) Save(path string) (Outcome, error) {
 // content needs a new copy; last is then the last copy's time, or zero.
 func compare(path, folder string) (content []byte, last time.Time, outcome Outcome, err error) {
 	content, err = read(path)
-	if errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) {
+	if missing(err) {
 		return nil, last, Missing, nil
 	}
 	if err != nil {
@@ -128,6 +130,12 @@ func compare(path, folder string) (content []byte, last time.Time, outcome Outco
 		return nil, last, Unchanged, nil
 	}
 	return content, last, 0, nil
+}
+
+// missing reports whether err means that a path doesn't exist, or runs through
+// something that isn't a folder.
+func missing(err error) bool {
+	return errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR)
 }
 
 // read returns a regular file's content. It opens without blocking, so that a
@@ -151,22 +159,14 @@ func read(path string) ([]byte, error) {
 // lastCopy returns the time of the newest copy in folder, or the zero time
 // when there is none.
 func lastCopy(folder string) (time.Time, error) {
-	entries, err := os.ReadDir(folder)
-	if errors.Is(err, fs.ErrNotExist) {
+	times, err := copyTimes(folder)
+	if errors.Is(err, fs.ErrNotExist) || (err == nil && len(times) == 0) {
 		return time.Time{}, nil
 	}
 	if err != nil {
 		return time.Time{}, err
 	}
-	// ReadDir sorts by name. Anything that isn't a copy is skipped: a
-	// temporary file, a file the user put there, or the folder of a file whose
-	// path runs through this one.
-	for i := len(entries) - 1; i >= 0; i-- {
-		if t, ok := parseName(entries[i].Name()); ok && entries[i].Type().IsRegular() {
-			return t, nil
-		}
-	}
-	return time.Time{}, nil
+	return time.Parse(timeLayout, times[0])
 }
 
 // parseName returns the time a copy's name stands for, and whether it is
