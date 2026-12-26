@@ -15,8 +15,15 @@ import (
 const usage = `consigne manages the global instructions your coding agents load in every session.
 
 Usage:
-  consigne --version  print the version and exit
-  consigne --help     print this help and exit
+  consigne backup         save a copy of each instruction file that changed
+  consigne backup --hook  the same, for a session-start hook: prints nothing
+                          and always succeeds
+  consigne --version      print the version and exit
+  consigne --help         print this help and exit
+
+Backups cover the global instruction files of Claude Code, Codex and
+Antigravity. Copies are kept in $XDG_STATE_HOME/consigne/backups, by default
+~/.local/state/consigne/backups, and are never deleted.
 `
 
 // version is set at release build time with -ldflags "-X main.version=…".
@@ -57,6 +64,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 2
 	case *showVersion:
 		return write(stdout, stderr, "consigne "+versionString()+"\n")
+	case flags.Arg(0) == "backup":
+		return runBackup(flags.Args()[1:], stdout, stderr)
 	case flags.NArg() > 0:
 		_, _ = fmt.Fprintf(stderr, "consigne: unknown command %q\n", strings.Join(flags.Args(), " "))
 		return 2

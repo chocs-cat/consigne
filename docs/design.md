@@ -1,7 +1,7 @@
 # consigne: design notes
 
-Status: design settled in outline, 2026-12-26. None of the features below is
-built yet.
+Status: design settled in outline, 2026-12-26. Of the features below, only
+`consigne backup` is built.
 
 consigne manages a user's global agent instructions: the user-level files that
 coding agents such as Claude Code and Codex load in every session.
