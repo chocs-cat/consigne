@@ -150,3 +150,13 @@ two copies in the same second would need a suffix. Dashes stand in for the
 colons, which Finder shows as slashes.
 
 *Where:* `docs/design.md` (Backups).
+
+## DEC-20: A copy to restore is named by its file and time (2026-12)
+
+`consigne restore <file> <time>` restores a copy, with the time written as in
+the copy's name. Numbers counting back from the newest copy were ruled out
+because they shift whenever a session saves another one, so an old listing
+could point to the wrong copy. The copy's own path was ruled out because it
+makes for long lines, in the command and in the listing.
+
+*Where:* `docs/design.md` (Backups).

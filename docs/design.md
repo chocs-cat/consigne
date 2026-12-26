@@ -99,10 +99,19 @@ sessions start at once.
 
 **Retention.** Copies are kept forever (DEC-12).
 
-**Restoring** (DEC-13, DEC-18). `consigne restore` lists the copies, and given
-one, shows the diff and asks before replacing the file. `--yes` skips the
+**Restoring** (DEC-13, DEC-18, DEC-20). A copy is named by its file and its
+time, as the listing shows them:
+
+```
+consigne restore                 list every file's copies
+consigne restore <file>          list that file's copies
+consigne restore <file> <time>   restore one, e.g. 2026-12-26T14-03-07.482Z
+```
+
+Restoring shows the diff and asks before replacing the file. `--yes` skips the
 question; without a terminal or `--yes` it changes nothing and exits with an
-error.
+error. A file that was deleted, or that backups no longer cover, still has its
+copies listed and can be restored.
 
 - It backs up the current file first, so a restore can be undone.
 - If the file changes after the diff was shown, it stops.
