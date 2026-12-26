@@ -1,0 +1,11 @@
+{
+  "consigne-backup": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "/bin/sh -c 'for c in \"$(command -v consigne)\" ${GOBIN:+\"$GOBIN/consigne\"} ${GOPATH:+\"${GOPATH%%:*}/bin/consigne\"} \"$HOME/go/bin/consigne\" \"$HOME/.local/bin/consigne\" /opt/homebrew/bin/consigne /usr/local/bin/consigne /home/linuxbrew/.linuxbrew/bin/consigne; do if [ -f \"$c\" ] && [ -x \"$c\" ]; then \"$c\" backup --hook; break; fi; done >/dev/null 2>&1; exit 0'",
+        "timeout": 10
+      }
+    ]
+  }
+}

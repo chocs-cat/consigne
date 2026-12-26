@@ -1,0 +1,15 @@
+{
+  "name": "consigne",
+  "description": "consigne's agent plugin",
+  "owner": {
+    "name": "John Foland",
+    "url": "https://github.com/johnfoland"
+  },
+  "plugins": [
+    {
+      "name": "consigne",
+      "source": "./plugins/consigne",
+      "description": "Saves a copy of each global instruction file that changed, at the start of every session. Needs the consigne command."
+    }
+  ]
+}
