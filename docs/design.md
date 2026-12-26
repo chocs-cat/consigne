@@ -85,10 +85,11 @@ copies stay.
 **Where copies live.** Under `$XDG_STATE_HOME/consigne/backups/`
 (`~/.local/state/consigne/backups/` by default, on macOS too), so agents don't
 load them. Each file has a folder there that repeats its absolute path, and
-its copies are named by UTC time, so that sorting by name sorts by age:
+its copies are named by UTC time to the millisecond, so that sorting by name
+sorts by age (DEC-19):
 
 ```
-~/.local/state/consigne/backups/home/ana/.codex/AGENTS.md/<timestamp>.md
+~/.local/state/consigne/backups/home/ana/.codex/AGENTS.md/2026-12-26T14-03-07.482Z.md
 ```
 
 This layout is the only record: there is no index to lose or repair. Later

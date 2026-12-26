@@ -140,3 +140,13 @@ Restoring a copy shows the diff and asks before it replaces the file, with
 restore can be undone, but a wrong pick would be live until noticed.
 
 *Where:* `docs/design.md` (Backups).
+
+## DEC-19: Copies are named by a readable UTC time (2026-12)
+
+A copy is named like `2026-12-26T14-03-07.482Z.md`: always UTC, always three
+decimals. The compact ISO form (`20261226T140307.482Z`) was ruled out because
+it is harder to read when browsing the folder, and times to the second because
+two copies in the same second would need a suffix. Dashes stand in for the
+colons, which Finder shows as slashes.
+
+*Where:* `docs/design.md` (Backups).
