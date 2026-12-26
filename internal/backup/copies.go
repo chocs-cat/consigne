@@ -23,13 +23,17 @@ type File struct {
 // error joins one error per folder that couldn't be read; the files are valid
 // even when it isn't nil.
 func (s *Store) Files() ([]File, error) {
-	root := s.folder("/")
-	if _, err := os.Stat(root); errors.Is(err, fs.ErrNotExist) {
+	// WalkDir doesn't follow a symlink given as its root, so resolve it first.
+	root, err := filepath.EvalSymlinks(s.folder("/"))
+	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
+	}
+	if err != nil {
+		return nil, err
 	}
 	var files []File
 	var errs []error
-	err := filepath.WalkDir(root, func(folder string, d fs.DirEntry, err error) error {
+	err = filepath.WalkDir(root, func(folder string, d fs.DirEntry, err error) error {
 		if err != nil {
 			errs = append(errs, err)
 			return nil

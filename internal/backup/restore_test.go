@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -104,6 +105,28 @@ func TestReplaceKeepsSymlinks(t *testing.T) {
 		if got, err := os.ReadFile(target); err != nil || string(got) != "new" {
 			t.Errorf("deleted %v: the linked file holds %q (%v)", deleted, got, err)
 		}
+	}
+}
+
+func TestFilesFollowsLinkedBackups(t *testing.T) {
+	f := newFixture(t)
+	f.write("one")
+	f.save(Saved)
+	backups := filepath.Join(f.dir, "backups")
+	moved := filepath.Join(t.TempDir(), "backups")
+	if err := os.Rename(backups, moved); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(moved, backups); err != nil {
+		t.Fatal(err)
+	}
+
+	files, err := f.Files()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) != 1 || files[0].Path != f.path || !slices.Equal(files[0].Times, []string{"2026-12-26T12-00-00.482Z"}) {
+		t.Errorf("Files = %q, want the copy of %s", files, f.path)
 	}
 }
 
