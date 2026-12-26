@@ -18,7 +18,12 @@
   "packages": {
     ".": {
       "package-name": "consigne",
-      "initial-version": "0.1.0"
+      "initial-version": "0.1.0",
+      "extra-files": [
+        { "type": "json", "path": "plugins/consigne/.claude-plugin/plugin.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "plugins/consigne/.codex-plugin/plugin.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "plugins/consigne/.antigravity-plugin/plugin.json", "jsonpath": "$.version" }
+      ]
     }
   }
 }

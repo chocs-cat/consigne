@@ -29,7 +29,9 @@ jobs:
           # Paths nothing in the check command or the build reads, as an
           # extended regex: a pull request or push that touches only these
           # skips `check`. Never list this workflow; a change to it must run.
-          SKIP: '^(docs/|[^/]+\.md$|LICENSE$|\.agents/(skills/|[^/]+\.toml$)|\.claude/|\.github/dependabot\.yml$|\.github/workflows/(release|pr-title)\.yml$|release-please-config\.json$|\.release-please-manifest\.json$)'
+          # Nor release-please's files: a test compares them with the plugin's
+          # versions, so a release pull request always runs `check`.
+          SKIP: '^(docs/|[^/]+\.md$|LICENSE$|\.agents/(skills/|[^/]+\.toml$)|\.claude/|\.github/dependabot\.yml$|\.github/workflows/(release|pr-title)\.yml$)'
         run: |
           # Both sides of a rename count, so moving code into docs/ still runs.
           if [ -n "$PR" ]; then

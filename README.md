@@ -6,9 +6,10 @@
 consigne manages your global agent instructions: the user-level files that
 coding agents such as Claude Code and Codex load in every session.
 
-It is at an early stage: so far it backs those files up and restores them. Next
-comes a plugin that takes backups at the start of every session, then an audit
-of what is in the files, then rendering each agent's file from small fragments. The [design](docs/design.md) describes the plan.
+It is at an early stage: so far it backs those files up, by hand or at the start
+of every agent session, and restores them. Next comes an audit of what is in the
+files, then rendering each agent's file from small fragments. The
+[design](docs/design.md) describes the plan.
 
 ## Install
 
@@ -16,6 +17,59 @@ Needs Go 1.26 or later, on macOS or Linux:
 
 ```bash
 go install github.com/chocs-cat/consigne/cmd/consigne@latest
+```
+
+### The agent plugin
+
+The plugin backs up the files that changed at the start of every session. It
+runs the command installed above, so it needs both. Install it in each agent you
+use; any one of them backs up the files of all three.
+
+**Claude Code:**
+
+```bash
+claude plugin marketplace add chocs-cat/consigne
+claude plugin install consigne@consigne
+```
+
+**Codex:**
+
+```bash
+codex plugin marketplace add chocs-cat/consigne
+codex plugin add consigne@consigne
+```
+
+Codex doesn't run a plugin's hook until you trust it. Start `codex`, choose to
+review the hooks when it asks (or enter `/hooks`), open the `SessionStart` hook
+from `consigne@consigne`, and press `t`. Codex asks again whenever the hook
+changes and after each plugin update; until you trust it, no copies are saved.
+
+**Antigravity**, from a clone of this repository (not yet tested in Antigravity
+itself):
+
+```bash
+git clone https://github.com/chocs-cat/consigne
+agy plugin install ./consigne/plugins/consigne
+```
+
+**Check that it works.** Change one of the files, start a new session and send a
+message, then run `consigne restore`: the file has a new copy. The plugin never
+shows anything, even when it can't save, so if there is no copy, run
+`consigne backup` to see why. If that works, the plugin may not be finding the
+command. It looks on `PATH`, then in `$GOBIN`, `$GOPATH/bin`, `~/go/bin`,
+`~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin` and
+`/home/linuxbrew/.linuxbrew/bin`.
+
+**Remove it** with the lines for your agent; the copies stay:
+
+```bash
+claude plugin uninstall consigne@consigne
+claude plugin marketplace remove consigne
+
+codex plugin remove consigne@consigne
+codex plugin marketplace remove consigne
+
+agy plugin uninstall consigne
 ```
 
 ## Usage
@@ -49,7 +103,7 @@ Each is named by the UTC time it was saved:
 
 They are plain files that only you can read, and consigne never deletes them.
 
-`consigne backup --hook` does the same work for an agent's session-start hook:
+`consigne backup --hook` is what the plugin runs: it does the same work, but
 it prints nothing and always exits 0, even when a backup fails. Run
 `consigne backup` by hand to see why.
 

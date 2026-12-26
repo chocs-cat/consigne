@@ -315,3 +315,26 @@ func TestPluginManifests(t *testing.T) {
 		t.Error("the plugin has a plugin.json at its root")
 	}
 }
+
+// release-please writes the release's version to its own manifest and, through
+// extra-files, to each of the plugin's. Agents offer an update when it changes.
+func TestPluginVersionsMatchTheRelease(t *testing.T) {
+	var released map[string]string
+	readJSON(t, repoRoot+"/.release-please-manifest.json", &released)
+	for _, file := range pluginManifests {
+		data, err := os.ReadFile(filepath.Join(pluginDir, file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var manifest struct {
+			Version string `json:"version"`
+		}
+		if err := json.Unmarshal(data, &manifest); err != nil {
+			t.Fatal(err)
+		}
+		if manifest.Version != released["."] {
+			t.Errorf("%s has version %q, but the release is %q: is it in extra-files in release-please-config.json?",
+				file, manifest.Version, released["."])
+		}
+	}
+}

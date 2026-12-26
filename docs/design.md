@@ -1,7 +1,8 @@
 # consigne: design notes
 
 Status: design settled in outline, 2026-12-26. Of the features below, only
-`consigne backup` and `consigne restore` are built.
+the backups are built: `consigne backup`, `consigne restore`, and the agent
+plugin with the session-start hook.
 
 consigne manages a user's global agent instructions: the user-level files that
 coding agents such as Claude Code and Codex load in every session.
